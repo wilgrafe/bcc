@@ -1,0 +1,50 @@
+# ------------------------
+# Python / Flask
+# ------------------------
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+venv/
+.venv/
+
+# ------------------------
+# Node / Frontend
+# ------------------------
+node_modules/
+dist/
+build/
+
+# ------------------------
+# Logs / Services
+# ------------------------
+*.log
+nssm.log
+cloudflared.log
+waitress.log
+
+# ------------------------
+# Uploads / Media
+# ------------------------
+uploads/
+snapshots/
+
+# ------------------------
+# Database
+# ------------------------
+*.db
+*.sqlite3
+
+# ------------------------
+# OS / Editors
+# ------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ------------------------
+# Git
+# ------------------------
+*.orig
