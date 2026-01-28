@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}News &amp; Updates{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+    <h1 class="h4 mb-0">News &amp; Updates</h1>
+    <form class="d-flex gap-2" method="get" action="{{ url_for('news_list') }}">
+      <input class="form-control" type="search" name="q" placeholder="Search updates"
+             value="{{ q }}">
+      <button class="btn btn-outline-secondary" type="submit">Search</button>
+    </form>
+  </div>
+
+  {% if items %}
+    <div class="d-flex flex-column gap-3">
+      {% for item in items %}
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row g-3 align-items-start">
+              <div class="col-md-9">
+                <div class="fw-semibold">{{ item.title }}</div>
+                <div class="text-muted small">{{ item.created_at }}</div>
+                <p class="mt-2 mb-2">{{ item.excerpt }}</p>
+                <a class="btn btn-outline-success btn-sm"
+                   href="{{ url_for('news_detail', news_id=item.id) }}">
+                  Read full details
+                </a>
+              </div>
+              <div class="col-md-3 text-md-end">
+                {% if item.image_filename %}
+                  <img class="img-fluid rounded-3" style="width: 120px; height: 120px; object-fit: cover;"
+                       src="{{ url_for('news_image', filename=item.image_filename) }}"
+                       alt="{{ item.title }}">
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card shadow-sm">
+      <div class="card-body text-muted">No updates found.</div>
+    </div>
+  {% endif %}
+
+  {% if total_pages > 1 %}
+    <nav class="mt-4" aria-label="News pagination">
+      <ul class="pagination justify-content-center mb-0">
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('news_list', q=q, page=page-1) }}">Previous</a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+          <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('news_list', q=q, page=p) }}">{{ p }}</a>
+          </li>
+        {% endfor %}
+        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('news_list', q=q, page=page+1) }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

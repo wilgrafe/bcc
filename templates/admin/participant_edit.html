@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Participant{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Edit Participant Category</h1>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_registrations') }}">Back</a>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+      <form method="post" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input class="form-control" id="full_name" name="full_name" value="{{ participant.full_name }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" value="{{ participant.email or '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="address">Address</label>
+          <input class="form-control" id="address" name="address" value="{{ participant.address or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Phone</label>
+          <input class="form-control" id="phone" name="phone" value="{{ participant.phone or '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="age">Age</label>
+          <input class="form-control" id="age" name="age" type="number" min="1"
+                 value="{{ participant.age if participant.age is not none else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="birthday">Birthday</label>
+          <input class="form-control" id="birthday" name="birthday" type="date"
+                 value="{{ participant.birthday or '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="bib_number">Bib Number</label>
+          <input class="form-control" id="bib_number" name="bib_number" value="{{ participant.bib_number or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="category_id">Category</label>
+          <select class="form-select" id="category_id" name="category_id" {% if participant.check_in_at %}disabled{% endif %}>
+            <option value="">Select category</option>
+            {% for category in categories %}
+              <option value="{{ category.id }}" {% if participant.category_id == category.id %}selected{% endif %}>
+                {{ category.name }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">
+            Current: {{ participant.category_name or "-" }}
+            {% if participant.min_age is not none or participant.max_age is not none %}
+              ({{ participant.min_age if participant.min_age is not none else "-" }} -
+              {{ participant.max_age if participant.max_age is not none else "-" }})
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-12">
+          <h2 class="h6">Emergency Contact</h2>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="emergency_contact_person">Contact Person</label>
+          <input class="form-control" id="emergency_contact_person" name="emergency_contact_person"
+                 value="{{ participant.emergency_contact_person or '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="emergency_relationship">Relationship</label>
+          <input class="form-control" id="emergency_relationship" name="emergency_relationship"
+                 value="{{ participant.emergency_relationship or '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="emergency_contact_number">Contact Number</label>
+          <input class="form-control" id="emergency_contact_number" name="emergency_contact_number"
+                 value="{{ participant.emergency_contact_number or '' }}">
+        </div>
+        <div class="col-12">
+          <button class="btn btn-success" type="submit">Save Changes</button>
+          {% if participant.check_in_at %}
+            <div class="form-text text-muted">
+              Category changes are disabled after check-in.
+            </div>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

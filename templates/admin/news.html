@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}News & Updates{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">News &amp; Updates</h1>
+    <div class="text-muted small">Add or publish updates shown on the homepage</div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h6">Add Update</h2>
+      <form method="post" class="row g-3" enctype="multipart/form-data">
+        {% if error %}
+          <div class="col-12">
+            <div class="alert alert-danger mb-0">{{ error }}</div>
+          </div>
+        {% endif %}
+        <div class="col-12">
+          <label class="form-label" for="title">Title</label>
+          <input class="form-control" id="title" name="title" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="body">Body</label>
+          <div class="border rounded-3 p-2">
+            <div class="btn-group mb-2" role="group" aria-label="Formatting toolbar">
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="bold"><strong>B</strong></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="italic"><em>I</em></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="underline"><u>U</u></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="insertUnorderedList">• List</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="insertOrderedList">1. List</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="createLink">Link</button>
+            </div>
+            <div id="body_editor" class="form-control" contenteditable="true" style="min-height: 180px;"></div>
+          </div>
+          <textarea id="body" name="body" class="d-none" required></textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="image">Image (optional)</label>
+          <input class="form-control" id="image" name="image" type="file" accept="image/*">
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="is_published" name="is_published" checked>
+            <label class="form-check-label" for="is_published">Publish immediately</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-success" type="submit">Save Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm d-none d-md-block">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.title }}</td>
+              <td>
+                {% if item.is_published %}
+                  <span class="badge bg-success">Published</span>
+                {% else %}
+                  <span class="badge bg-secondary">Draft</span>
+                {% endif %}
+              </td>
+              <td>{{ item.created_at }}</td>
+              <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm icon-btn"
+                   href="{{ url_for('admin_news_edit', news_id=item.id) }}" title="Edit">
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                  <span class="visually-hidden">Edit</span>
+                </a>
+                <form class="d-inline" method="post" action="{{ url_for('admin_news_delete', news_id=item.id) }}">
+                  <button class="btn btn-outline-danger btn-sm icon-btn" type="submit" title="Delete">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                    <span class="visually-hidden">Delete</span>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-4">No updates yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="d-md-none">
+    {% for item in items %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="fw-semibold">{{ item.title }}</div>
+          <div class="text-muted small">{{ item.created_at }}</div>
+          <div class="mt-2">
+            {% if item.is_published %}
+              <span class="badge bg-success">Published</span>
+            {% else %}
+              <span class="badge bg-secondary">Draft</span>
+            {% endif %}
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary btn-sm icon-btn"
+               href="{{ url_for('admin_news_edit', news_id=item.id) }}" title="Edit">
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+              <span class="visually-hidden">Edit</span>
+            </a>
+            <form method="post" action="{{ url_for('admin_news_delete', news_id=item.id) }}">
+              <button class="btn btn-outline-danger btn-sm icon-btn" type="submit" title="Delete">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="visually-hidden">Delete</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card shadow-sm">
+        <div class="card-body text-center py-4">No updates yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+  <script>
+    (function () {
+      const editor = document.getElementById("body_editor");
+      const textarea = document.getElementById("body");
+      if (!editor || !textarea) return;
+
+      function syncToTextarea() {
+        textarea.value = editor.innerHTML.trim();
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cmd = btn.dataset.cmd;
+          if (cmd === "createLink") {
+            const url = window.prompt("Enter URL");
+            if (!url) return;
+            document.execCommand(cmd, false, url);
+          } else {
+            document.execCommand(cmd, false, null);
+          }
+          editor.focus();
+          syncToTextarea();
+        });
+      });
+
+      editor.addEventListener("input", syncToTextarea);
+      document.querySelector("form").addEventListener("submit", syncToTextarea);
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Live Map{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Live Location Map</h1>
+    <div class="text-muted small">Updates every 10 seconds</div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-body position-relative" id="mapWrap">
+      <button class="btn btn-outline-secondary btn-sm position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1"
+              id="fullscreenToggle" type="button" style="z-index: 1000;">
+        <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+        <span class="small">Fullscreen</span>
+      </button>
+      <div id="map" class="map-fill"></div>
+    </div>
+  </div>
+  <style>
+    .map-fill {
+      height: 100%;
+      min-height: 60vh;
+    }
+    #mapWrap {
+      height: 70vh;
+    }
+    #mapWrap:fullscreen {
+      padding: 0;
+      height: 100vh;
+    }
+    #mapWrap:fullscreen #map {
+      height: 100%;
+      width: 100%;
+    }
+    @media (min-width: 992px) {
+      #mapWrap {
+        height: 75vh;
+      }
+    }
+  </style>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script>
+    (function () {
+      const map = L.map("map").setView([16.1904, 119.8616], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap",
+      }).addTo(map);
+
+      const markers = new Map();
+      const towns = [
+        { name: "Bani", coords: [16.1904, 119.8616] },
+        { name: "Bolinao", coords: [16.3897, 119.8956] },
+        { name: "Alaminos", coords: [16.1568, 119.9819] },
+        { name: "Agno", coords: [16.1169, 119.8033] },
+      ];
+      const bounds = L.latLngBounds(towns.map((town) => town.coords));
+      map.fitBounds(bounds, { padding: [30, 30] });
+      towns.forEach((town) => {
+        L.circleMarker(town.coords, {
+          radius: 5,
+          color: "#198754",
+          fillColor: "#198754",
+          fillOpacity: 0.8,
+        })
+          .addTo(map)
+          .bindPopup(`<strong>${town.name}</strong>`);
+      });
+      const staleMs = 10 * 60 * 1000;
+
+      async function refresh() {
+        try {
+          const res = await fetch("/api/locations/latest");
+          if (!res.ok) return;
+          const data = await res.json();
+          const locations = data.locations || [];
+          const now = Date.now();
+          const activeKeys = new Set();
+          locations.forEach((item) => {
+            const key = `${item.registration_code}:${item.device_id}`;
+            activeKeys.add(key);
+            const capturedAt = Date.parse(item.captured_at || "");
+            if (capturedAt && now - capturedAt > staleMs) {
+              if (markers.has(key)) {
+                map.removeLayer(markers.get(key));
+                markers.delete(key);
+              }
+              return;
+            }
+            const label = `${item.registration_code} • ${item.device_id}`;
+            const popup = `
+              <strong>${label}</strong><br>
+              Admin: ${item.admin_username || "-"}<br>
+              Accuracy: ${item.accuracy || "-"}<br>
+              Captured: ${item.captured_at || "-"}
+            `;
+            if (markers.has(key)) {
+              markers.get(key).setLatLng([item.lat, item.lng]).setPopupContent(popup);
+            } else {
+              const marker = L.marker([item.lat, item.lng]).addTo(map);
+              marker.bindPopup(popup);
+              markers.set(key, marker);
+            }
+          });
+          for (const [key, marker] of markers.entries()) {
+            if (!activeKeys.has(key)) {
+              map.removeLayer(marker);
+              markers.delete(key);
+            }
+          }
+        } catch (_err) {
+          // ignore network errors
+        }
+      }
+
+      const fullscreenBtn = document.getElementById("fullscreenToggle");
+      const mapContainer = document.getElementById("mapWrap");
+
+      fullscreenBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          mapContainer.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        setTimeout(() => map.invalidateSize(), 200);
+      });
+
+      refresh();
+      setInterval(refresh, 10000);
+    })();
+  </script>
+{% endblock %}

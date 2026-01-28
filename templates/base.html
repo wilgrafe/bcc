@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Bani Cycling Club{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+      :root {
+        --pakwan-green: #1c8b4a;
+        --pakwan-red: #d62828;
+        --pakwan-gold: #f4b31a;
+        --pakwan-dark: #0f2a1f;
+        --pakwan-cream: #f8f4e8;
+      }
+      body {
+        background: linear-gradient(180deg, #f7fbf6 0%, #ffffff 30%);
+      }
+      .navbar {
+        background: linear-gradient(135deg, #1c8b4a 0%, #156a39 100%) !important;
+        box-shadow: 0 12px 30px rgba(10, 33, 22, 0.18);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .navbar-brand {
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .navbar-toggler {
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      .navbar-toggler:focus {
+        box-shadow: 0 0 0 0.2rem rgba(244, 179, 26, 0.35);
+      }
+      .nav-link {
+        border-radius: 999px;
+        padding: 0.45rem 0.9rem;
+        transition: all 0.2s ease;
+      }
+      .nav-link:hover,
+      .nav-link:focus {
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .nav-link.active {
+        background: var(--pakwan-gold);
+        color: var(--pakwan-dark) !important;
+        font-weight: 600;
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+      }
+      .icon-btn .bi {
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+      .nav-divider {
+        width: 1px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.3);
+        margin: 0 0.25rem;
+      }
+      .nav-chip {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        padding: 0.3rem 0.7rem;
+      }
+      .navbar.bg-success {
+        background-color: var(--pakwan-green) !important;
+      }
+      .btn-success {
+        background-color: var(--pakwan-green);
+        border-color: var(--pakwan-green);
+      }
+      .btn-success:hover,
+      .btn-success:focus {
+        background-color: #16763e;
+        border-color: #16763e;
+      }
+      .btn-outline-success {
+        color: var(--pakwan-green);
+        border-color: var(--pakwan-green);
+      }
+      .btn-outline-success:hover,
+      .btn-outline-success:focus {
+        background-color: var(--pakwan-green);
+        border-color: var(--pakwan-green);
+      }
+      .btn-outline-secondary {
+        color: var(--pakwan-dark);
+        border-color: var(--pakwan-dark);
+      }
+      .btn-outline-secondary:hover,
+      .btn-outline-secondary:focus {
+        background-color: var(--pakwan-dark);
+        border-color: var(--pakwan-dark);
+        color: #fff;
+      }
+      .btn-outline-info {
+        color: var(--pakwan-red);
+        border-color: var(--pakwan-red);
+      }
+      .btn-outline-info:hover,
+      .btn-outline-info:focus {
+        background-color: var(--pakwan-red);
+        border-color: var(--pakwan-red);
+        color: #fff;
+      }
+      .badge.bg-success {
+        background-color: var(--pakwan-green) !important;
+      }
+      .badge.bg-secondary {
+        background-color: var(--pakwan-dark) !important;
+      }
+      .badge.bg-info {
+        background-color: #5cb9c3 !important;
+        color: #0f172a !important;
+      }
+      .badge.bg-warning {
+        background-color: var(--pakwan-gold) !important;
+        color: #1a1a1a !important;
+      }
+      .alert-success {
+        background-color: #e8f6ee;
+        border-color: #c9ead6;
+        color: var(--pakwan-dark);
+      }
+      .alert-warning {
+        background-color: #fff4d6;
+        border-color: #f4d28c;
+        color: #4a2f0b;
+      }
+      .alert-danger {
+        background-color: #fde7e7;
+        border-color: #f7bcbc;
+        color: #611a1a;
+      }
+      .table thead th {
+        color: var(--pakwan-dark);
+      }
+      .table-striped > tbody > tr:nth-of-type(odd) > * {
+        --bs-table-accent-bg: #f6fbf7;
+      }
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--pakwan-green);
+        box-shadow: 0 0 0 0.2rem rgba(28, 139, 74, 0.2);
+      }
+      .nav-pills .nav-link.active,
+      .nav-pills .show > .nav-link {
+        background-color: var(--pakwan-green);
+      }
+      .text-success {
+        color: var(--pakwan-green) !important;
+      }
+      .text-danger {
+        color: var(--pakwan-red) !important;
+      }
+      .bg-dark {
+        background-color: var(--pakwan-dark) !important;
+      }
+      .dropdown-menu .dropdown-item:active {
+        background-color: var(--pakwan-green);
+      }
+      .navbar-dark .navbar-nav .nav-link:hover {
+        color: #fff;
+      }
+      .brand-truncate {
+        max-width: 220px;
+      }
+      @media (min-width: 576px) {
+        .brand-truncate {
+          max-width: 320px;
+        }
+      }
+      @media (min-width: 992px) {
+        .brand-truncate {
+          max-width: none;
+        }
+      }
+      @media (max-width: 991.98px) {
+        .navbar-collapse {
+          background: rgba(15, 42, 31, 0.95);
+          border-radius: 16px;
+          padding: 0.75rem;
+          margin-top: 0.75rem;
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+        .nav-link {
+          padding: 0.6rem 0.9rem;
+        }
+        .nav-divider {
+          display: none;
+        }
+      }
+      @media (max-width: 767.98px) {
+        .icon-btn {
+          min-width: 56px;
+          min-height: 56px;
+          padding: 0.7rem 0.9rem;
+        }
+        .icon-btn .bi {
+          font-size: 1.6rem;
+        }
+        .navbar .nav-link .bi,
+        .dropdown-menu .bi {
+          font-size: 1.25rem;
+        }
+      }
+
+      .mobile-nav {
+        display: none;
+      }
+      .mobile-nav a {
+        color: var(--pakwan-dark);
+        text-decoration: none;
+      }
+      .mobile-nav .bi {
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+      .mobile-nav details {
+        margin: 0;
+      }
+      .mobile-summary {
+        list-style: none;
+      }
+      .mobile-summary::-webkit-details-marker {
+        display: none;
+      }
+      .mobile-submenu {
+        display: none;
+      }
+      .dropdown-menu .settings-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .dropdown-menu .settings-toggle .bi-chevron-down {
+        transition: transform 0.2s ease;
+      }
+      .dropdown-menu .settings-menu {
+        display: none;
+      }
+      .dropdown-menu .settings-group.open .settings-menu {
+        display: block;
+      }
+      .dropdown-menu .settings-toggle {
+        font-weight: 500;
+      }
+      .dropdown-menu .settings-menu .dropdown-item {
+        padding-left: 2.5rem;
+      }
+      .dropdown-menu .settings-group.open .settings-toggle .bi-chevron-down {
+        transform: rotate(180deg);
+      }
+      .mobile-nav .mobile-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      @media (max-width: 767.98px) {
+        body {
+          padding-bottom: 72px;
+        }
+        .mobile-nav {
+          display: flex;
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          z-index: 1030;
+          background: #ffffff;
+          border-top: 1px solid rgba(15, 42, 31, 0.15);
+          box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+        }
+        .mobile-nav .mobile-item {
+          flex: 1;
+          text-align: center;
+          padding: 0.6rem 0.2rem;
+        }
+        .mobile-nav .mobile-item span {
+          display: block;
+          margin-top: 0.2rem;
+        }
+        .mobile-nav .mobile-item.active {
+          background: var(--pakwan-cream);
+          color: var(--pakwan-green);
+          font-weight: 600;
+        }
+        .mobile-admin {
+          position: relative;
+        }
+        .mobile-admin .mobile-summary {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+          cursor: pointer;
+          padding: 0.6rem 0.2rem;
+        }
+        .mobile-admin[open] .mobile-submenu {
+          display: block;
+        }
+        .mobile-submenu {
+          position: absolute;
+          bottom: 100%;
+          left: 50%;
+          transform: translate(-50%, -0.6rem);
+          min-width: 200px;
+          background: #ffffff;
+          border: 1px solid rgba(15, 42, 31, 0.12);
+          border-radius: 14px;
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+          padding: 0.5rem;
+          text-align: left;
+        }
+        .mobile-submenu a,
+        .mobile-submenu button {
+          display: block;
+          width: 100%;
+          padding: 0.55rem 0.75rem;
+          border-radius: 10px;
+          color: var(--pakwan-dark);
+          font-weight: 600;
+          background: transparent;
+          border: none;
+          text-align: left;
+        }
+        .mobile-submenu a:hover,
+        .mobile-submenu button:hover {
+          background: rgba(28, 139, 74, 0.12);
+          color: var(--pakwan-green);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+      <div class="container">
+        <a class="navbar-brand text-truncate brand-truncate" href="{{ url_for('index') }}">
+          Bani Cycling Club
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <div class="navbar-nav ms-auto align-items-lg-center gap-1">
+            <a class="nav-link" href="{{ url_for('register') }}">
+              <i class="bi bi-person-plus me-1"></i>Register
+            </a>
+            <a class="nav-link" href="{{ url_for('scan_search') }}">
+              <i class="bi bi-qr-code-scan me-1"></i>Scan
+            </a>
+            <a class="nav-link" href="{{ url_for('live_map') }}">
+              <i class="bi bi-geo-alt me-1"></i>Map
+            </a>
+            <div class="nav-divider"></div>
+            {% if session.get("role") == "admin" %}
+              <div class="nav-item dropdown" data-bs-auto-close="outside">
+                <a class="nav-link dropdown-toggle nav-chip" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-grid-1x2 me-1"></i>Admin
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">
+                      <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{{ url_for('admin_registrations') }}">
+                      <i class="bi bi-people me-2"></i>Registrations
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{{ url_for('admin_paid_participants') }}">
+                      <i class="bi bi-cash-coin me-2"></i>Paid Participants
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{{ url_for('admin_news') }}">
+                      <i class="bi bi-newspaper me-2"></i>News &amp; Updates
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li class="settings-group">
+                    <button class="dropdown-item settings-toggle" type="button" data-settings-toggle
+                            aria-expanded="false">
+                      <span><i class="bi bi-gear me-2"></i>Settings</span>
+                      <i class="bi bi-chevron-down ms-auto"></i>
+                    </button>
+                    <div class="settings-menu">
+                      <a class="dropdown-item" href="{{ url_for('admin_race_details') }}">
+                        <i class="bi bi-megaphone me-2"></i>Race Details
+                      </a>
+                      <a class="dropdown-item" href="{{ url_for('admin_categories') }}">
+                        <i class="bi bi-tags me-2"></i>Categories
+                      </a>
+                      <a class="dropdown-item" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-person-gear me-2"></i>Users
+                      </a>
+                    </div>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form class="px-3 py-1" method="post" action="{{ url_for('admin_logout') }}">
+                      <button class="btn btn-outline-danger btn-sm w-100" type="submit">
+                        <i class="bi bi-box-arrow-right me-1"></i>Logout
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            {% else %}
+              <a class="nav-link" href="{{ url_for('admin_login') }}">
+                <i class="bi bi-shield-lock me-1"></i>Admin Login
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="container py-4 flex-grow-1">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="border-top bg-white mt-auto">
+      <div class="container py-3 d-flex flex-column flex-sm-row justify-content-between align-items-center text-center text-sm-start gap-2">
+        <div class="text-muted small">
+          &copy; 2026 Mayor Boying Palafox Cycling Challenge
+        </div>
+        <div class="text-muted small">
+          Developed by Wilgrafe Arriola
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a class="mobile-item" href="{{ url_for('register') }}">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        <span class="mobile-label">Register</span>
+      </a>
+      <a class="mobile-item" href="{{ url_for('scan_search') }}">
+        <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+        <span class="mobile-label">Scan</span>
+      </a>
+      {% if session.get("role") == "admin" %}
+      <details class="mobile-item mobile-admin">
+        <summary class="mobile-summary">
+          <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+          <span class="mobile-label">Admin</span>
+        </summary>
+        <div class="mobile-submenu">
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('admin_registrations') }}">Registrations</a>
+          <a href="{{ url_for('admin_paid_participants') }}">Paid Participants</a>
+          <a href="{{ url_for('admin_news') }}">News &amp; Updates</a>
+          <details>
+            <summary class="mobile-summary text-uppercase small text-muted px-3 py-2">Settings</summary>
+            <a href="{{ url_for('admin_race_details') }}">Race Details</a>
+            <a href="{{ url_for('admin_categories') }}">Categories</a>
+            <a href="{{ url_for('admin_users') }}">Users</a>
+          </details>
+          <form method="post" action="{{ url_for('admin_logout') }}">
+            <button type="submit">Logout</button>
+          </form>
+        </div>
+      </details>
+      {% else %}
+      <a class="mobile-item" href="{{ url_for('admin_login') }}">
+        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+        <span class="mobile-label">Login</span>
+      </a>
+      {% endif %}
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll("[data-settings-toggle]").forEach((toggle) => {
+          toggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const group = toggle.closest(".settings-group");
+            if (!group) return;
+            const isOpen = group.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

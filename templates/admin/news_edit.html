@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Update{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Edit Update</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_news') }}">Back</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" class="row g-3" enctype="multipart/form-data">
+        {% if error %}
+          <div class="col-12">
+            <div class="alert alert-danger mb-0">{{ error }}</div>
+          </div>
+        {% endif %}
+        <div class="col-12">
+          <label class="form-label" for="title">Title</label>
+          <input class="form-control" id="title" name="title" required value="{{ item.title }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="body">Body</label>
+          <div class="border rounded-3 p-2">
+            <div class="btn-group mb-2" role="group" aria-label="Formatting toolbar">
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="bold"><strong>B</strong></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="italic"><em>I</em></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="underline"><u>U</u></button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="insertUnorderedList">• List</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="insertOrderedList">1. List</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-cmd="createLink">Link</button>
+            </div>
+            <div id="body_editor" class="form-control" contenteditable="true" style="min-height: 180px;"></div>
+          </div>
+          <textarea id="body" name="body" class="d-none" required>{{ item.body }}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="image">Image (optional)</label>
+          <input class="form-control" id="image" name="image" type="file" accept="image/*">
+          {% if item.image_filename %}
+            <div class="mt-2">
+              <img src="{{ url_for('news_image', filename=item.image_filename) }}"
+                   alt="News image" class="img-fluid rounded-3 border" style="max-height: 240px;">
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="is_published" name="is_published"
+                   {% if item.is_published %}checked{% endif %}>
+            <label class="form-check-label" for="is_published">Published</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-success" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const editor = document.getElementById("body_editor");
+      const textarea = document.getElementById("body");
+      if (!editor || !textarea) return;
+      editor.innerHTML = textarea.value || "";
+
+      function syncToTextarea() {
+        textarea.value = editor.innerHTML.trim();
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cmd = btn.dataset.cmd;
+          if (cmd === "createLink") {
+            const url = window.prompt("Enter URL");
+            if (!url) return;
+            document.execCommand(cmd, false, url);
+          } else {
+            document.execCommand(cmd, false, null);
+          }
+          editor.focus();
+          syncToTextarea();
+        });
+      });
+
+      editor.addEventListener("input", syncToTextarea);
+      document.querySelector("form").addEventListener("submit", syncToTextarea);
+    })();
+  </script>
+{% endblock %}

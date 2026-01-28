@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Race Details{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Race Details</h1>
+    <div class="text-muted small">Update the hero and poster content</div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="hero_badge">Hero Badge</label>
+            <input class="form-control" id="hero_badge" name="hero_badge"
+                   value="{{ details.hero_badge or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="location">Location</label>
+            <input class="form-control" id="location" name="location"
+                   value="{{ details.location or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="event_title">Event Title</label>
+            <input class="form-control" id="event_title" name="event_title"
+                   value="{{ details.event_title or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="event_subtitle">Event Subtitle</label>
+            <input class="form-control" id="event_subtitle" name="event_subtitle"
+                   value="{{ details.event_subtitle or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="event_date">Event Date</label>
+            <input class="form-control" id="event_date" name="event_date"
+                   value="{{ details.event_date or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="start_time">Start Time</label>
+            <input class="form-control" id="start_time" name="start_time"
+                   value="{{ details.start_time or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="proceeds">Proceeds</label>
+            <input class="form-control" id="proceeds" name="proceeds"
+                   value="{{ details.proceeds or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="registration_fee">Registration Fee</label>
+            <input class="form-control" id="registration_fee" name="registration_fee"
+                   value="{{ details.registration_fee or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="eligibility">Eligibility</label>
+            <input class="form-control" id="eligibility" name="eligibility"
+                   value="{{ details.eligibility or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="poster">Poster Image</label>
+            <input class="form-control" type="file" id="poster" name="poster" accept="image/*">
+            {% if details.poster_filename %}
+              <div class="mt-2">
+                <img src="{{ url_for('race_poster', filename=details.poster_filename) }}"
+                     alt="Current Poster" class="img-fluid rounded-3 border" style="max-height: 320px;">
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="hero_background">Hero Background Image</label>
+            <input class="form-control" type="file" id="hero_background" name="hero_background" accept="image/*">
+            {% if details.hero_background_filename %}
+              <div class="mt-2">
+                <img src="{{ url_for('race_poster', filename=details.hero_background_filename) }}"
+                     alt="Current Hero Background" class="img-fluid rounded-3 border" style="max-height: 320px;">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="mt-4">
+          <button class="btn btn-success" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

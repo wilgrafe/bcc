@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Print Registration{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Registration Details</h1>
+        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Name:</strong> {{ participant.full_name }}</p>
+          <p class="mb-1"><strong>Category:</strong> {{ participant.category_name or "-" }}</p>
+          <p class="mb-1"><strong>Bib Number:</strong> {{ participant.bib_number or "-" }}</p>
+          <p class="mb-1"><strong>Registration Code:</strong> {{ participant.registration_code }}</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <img class="img-thumbnail" alt="QR Code"
+               src="{{ url_for('registration_qr', registration_code=participant.registration_code) }}">
+          <p class="mb-0 text-muted small">Scan for verification</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

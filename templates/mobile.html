@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Mobile GPS Sender{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4 mb-2">Mobile GPS Sender</h1>
+      <p class="text-muted">Sends your current location every 10 seconds.</p>
+      <form id="gpsForm" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="registration_code">Registration Code</label>
+          <input class="form-control" id="registration_code" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="device_id">Device ID</label>
+          <input class="form-control" id="device_id" placeholder="e.g. phone-01" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="admin_username">Admin Username (optional)</label>
+          <input class="form-control" id="admin_username">
+        </div>
+        <div class="col-12">
+          <button class="btn btn-success" type="submit">Start Sending</button>
+          <button class="btn btn-outline-secondary" type="button" id="stopBtn" disabled>Stop</button>
+        </div>
+      </form>
+      <div class="mt-3">
+        <span class="badge bg-secondary" id="statusBadge">Idle</span>
+        <div class="text-muted small mt-2" id="statusText">Waiting to start.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const form = document.getElementById("gpsForm");
+      const stopBtn = document.getElementById("stopBtn");
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = document.getElementById("statusText");
+      let intervalId = null;
+
+      function setStatus(text, type) {
+        statusText.textContent = text;
+        statusBadge.textContent = type;
+        statusBadge.className = `badge ${type === "Active" ? "bg-success" : "bg-secondary"}`;
+      }
+
+      async function sendLocation(registrationCode, deviceId, adminUsername) {
+        if (!navigator.onLine) {
+          setStatus("Offline", "Idle");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const payload = {
+              registration_code: registrationCode,
+              device_id: deviceId,
+              admin_username: adminUsername || null,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              captured_at: new Date().toISOString(),
+            };
+            await fetch("/api/location", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            setStatus("Active", "Active");
+          },
+          () => {
+            setStatus("Location error", "Idle");
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+        );
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const registrationCode = document.getElementById("registration_code").value.trim();
+        const deviceId = document.getElementById("device_id").value.trim();
+        const adminUsername = document.getElementById("admin_username").value.trim();
+        if (!registrationCode || !deviceId) {
+          setStatus("Missing registration code or device id.", "Idle");
+          return;
+        }
+        if (intervalId) {
+          clearInterval(intervalId);
+        }
+        sendLocation(registrationCode, deviceId, adminUsername);
+        intervalId = setInterval(
+          () => sendLocation(registrationCode, deviceId, adminUsername),
+          10000
+        );
+        stopBtn.disabled = false;
+      });
+
+      stopBtn.addEventListener("click", () => {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+        stopBtn.disabled = true;
+        setStatus("Idle", "Idle");
+      });
+    })();
+  </script>
+{% endblock %}

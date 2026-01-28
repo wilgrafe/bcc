@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Registration Success{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4 mb-3">Registration Submitted</h1>
+      <p class="mb-1"><strong>Name:</strong> {{ participant.full_name }}</p>
+      <p class="mb-1"><strong>Category:</strong> {{ participant.category_name or "-" }}</p>
+      <div class="alert alert-success d-flex align-items-center justify-content-between mt-3">
+        <div>
+          <div class="text-uppercase small text-muted">Registration Code</div>
+          <div class="h4 mb-0">{{ participant.registration_code }}</div>
+        </div>
+        <i class="bi bi-exclamation-circle-fill fs-3 text-success-emphasis" aria-hidden="true"></i>
+      </div>
+      <p class="mb-1 text-muted">
+        Please save your registration code and download your QR code. You will need them for verification and check-in.
+      </p>
+      <p class="mb-3 text-muted"><small>Submitted {{ participant.created_at }}</small></p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-success icon-btn" href="{{ url_for('registration_print', registration_code=participant.registration_code) }}">
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          <span class="visually-hidden">Print Registration</span>
+        </a>
+        <a class="btn btn-outline-info icon-btn" href="{{ url_for('scan_registration', registration_code=participant.registration_code) }}">
+          <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+          <span class="visually-hidden">View Scan Page</span>
+        </a>
+        <a class="btn btn-outline-primary icon-btn" href="{{ url_for('registration_qr', registration_code=participant.registration_code) }}" download>
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span class="visually-hidden">Download QR</span>
+        </a>
+        <a class="btn btn-outline-secondary icon-btn" href="{{ url_for('register') }}">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+          <span class="visually-hidden">New Registration</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

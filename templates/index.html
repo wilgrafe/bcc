@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Mayor Facundo Palafox Cycling Challenge 2026{% endblock %}
+
+{% block content %}
+  <style>
+    .hero-poster {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 420px;
+      background: linear-gradient(120deg, rgba(5, 20, 30, 0.85), rgba(5, 20, 30, 0.4));
+    }
+    .hero-poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("{{ hero_background_url }}") center/cover no-repeat;
+      filter: brightness(0.7);
+      z-index: 0;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      color: #f8f9fa;
+    }
+    .hero-badge {
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+    .event-title {
+      font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+      font-weight: 800;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .event-sub {
+      font-size: clamp(1rem, 1.6vw, 1.3rem);
+      font-weight: 600;
+    }
+    .info-panel {
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+    .info-panel h3 {
+      font-weight: 700;
+    }
+    .list-tight li {
+      margin-bottom: 0.35rem;
+    }
+  </style>
+
+  <section class="hero-poster mb-4">
+    <div class="container py-5 hero-content">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+        <div>
+          <div class="hero-badge mb-2">{{ race_details.hero_badge }}</div>
+          <div class="event-title mb-2">{{ race_details.event_title }}</div>
+          <div class="event-sub mb-3">{{ race_details.event_subtitle }}</div>
+          <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+            <div class="badge bg-light text-dark px-3 py-2">
+              {{ race_details.event_date }} - {{ race_details.start_time }}
+            </div>
+            <div class="badge bg-success px-3 py-2">{{ race_details.location }}</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-success btn-lg" href="{{ url_for('register') }}">Register Now</a>
+            <a class="btn btn-outline-light btn-lg" href="{{ url_for('scan_search') }}">Scan Registration</a>
+          </div>
+        </div>
+        <div class="text-center">
+          <img src="{{ url_for('static', filename='pakwanlogo.png') }}" alt="Pakwan Festival"
+               class="img-fluid" style="max-width: 160px;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="position-sticky" style="top: 100px;">
+        <div class="card border-0 shadow-sm">
+          <img src="{{ poster_url }}"
+               alt="Event Poster" class="img-fluid rounded-3">
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="info-panel p-4 mb-4">
+        <h3 class="h5 mb-3">Race Details</h3>
+        <ul class="list-unstyled list-tight mb-0">
+          <li><strong>Date:</strong> {{ race_details.event_date }}</li>
+          <li><strong>Start Time:</strong> {{ race_details.start_time }}</li>
+          <li><strong>Proceeds:</strong> {{ race_details.proceeds }}</li>
+          <li><strong>Registration Fee:</strong> {{ race_details.registration_fee }}</li>
+          <li><strong>Eligibility:</strong> {{ race_details.eligibility }}</li>
+        </ul>
+      </div>
+      <div class="info-panel p-4">
+        <h3 class="h5 mb-3">Categories</h3>
+        <div class="row g-3">
+          {% for group, items in category_groups.items() %}
+            <div class="col-md-6">
+              <div class="border rounded-3 p-3 h-100">
+                <div class="text-uppercase text-muted small mb-2">{{ group }}</div>
+                <ul class="list-unstyled list-tight mb-0">
+                  {% for item in items %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="mt-4">
+          <div class="alert alert-success mb-0">
+            Bring your registration code and QR for quick verification on race day.
+          </div>
+        </div>
+      </div>
+      <div class="info-panel p-4 mt-4">
+        <h3 class="h5 mb-3">Latest News &amp; Updates</h3>
+        {% if news_items %}
+          {% set item = news_items[0] %}
+          <div class="border rounded-3 p-3">
+            <div class="row g-3 align-items-start">
+              <div class="col-md-9">
+                <div class="fw-semibold">{{ item.title }}</div>
+                <div class="text-muted small">{{ item.created_at }}</div>
+                <p class="mt-2 mb-2">{{ item.excerpt }}</p>
+                <a class="btn btn-outline-success btn-sm"
+                   href="{{ url_for('news_detail', news_id=item.id) }}">
+                  Read full details
+                </a>
+              </div>
+              <div class="col-md-3 text-md-end">
+                {% if item.image_filename %}
+                  <img class="img-fluid rounded-3" style="width: 120px; height: 120px; object-fit: cover;"
+                       src="{{ url_for('news_image', filename=item.image_filename) }}"
+                       alt="{{ item.title }}">
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('news_list') }}">
+              View all News &amp; Updates
+            </a>
+          </div>
+        {% else %}
+          <div class="text-muted">No updates yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <section class="mt-5 mb-4">
+    <div class="p-4 rounded-4 bg-dark text-white">
+      <div class="text-uppercase small mb-3" style="letter-spacing: 0.12em;">Sponsors &amp; Partners</div>
+      <div class="row g-4 align-items-center">
+        <div class="col-md-4 text-center text-md-start">
+          <img src="{{ url_for('static', filename='bcclogo.png') }}" alt="BCC" class="img-fluid" style="max-height: 90px;">
+        </div>
+        <div class="col-md-8 text-center text-md-end">
+          <img src="{{ url_for('static', filename='sponsorslogos.png') }}" alt="Sponsors" class="img-fluid" style="max-height: 140px;">
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

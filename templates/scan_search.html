@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Search{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4 mb-3">Find Participant</h1>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <form method="post" class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="registration_code">Registration Code</label>
+              <input class="form-control" id="registration_code" name="registration_code" required>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-success" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+        <div class="col-md-6">
+          <div class="border rounded p-3 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong>Scan QR with Camera</strong>
+              <button class="btn btn-outline-secondary btn-sm" id="toggleCamera" type="button">
+                Stop
+              </button>
+            </div>
+            <video id="qrVideo" class="w-100 rounded" playsinline muted></video>
+            <canvas id="qrCanvas" class="d-none"></canvas>
+            <div class="text-muted small mt-2" id="scanStatus">Camera is off.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    (function () {
+      const video = document.getElementById("qrVideo");
+      const canvas = document.getElementById("qrCanvas");
+      const status = document.getElementById("scanStatus");
+      const toggle = document.getElementById("toggleCamera");
+      let stream = null;
+      let scanning = false;
+
+      function stopCamera() {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+          stream = null;
+        }
+        scanning = false;
+        toggle.textContent = "Start";
+        status.textContent = "Camera is off.";
+      }
+
+      function scanFrame() {
+        if (!scanning) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = window.jsQR(imageData.data, canvas.width, canvas.height);
+          if (code && code.data) {
+            stopCamera();
+            window.location.href = `/scan/${encodeURIComponent(code.data.trim())}`;
+            return;
+          }
+        }
+        requestAnimationFrame(scanFrame);
+      }
+
+      async function startCamera() {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+          });
+          video.srcObject = stream;
+          await video.play();
+          scanning = true;
+          toggle.textContent = "Stop";
+          status.textContent = "Scanning...";
+          requestAnimationFrame(scanFrame);
+        } catch (err) {
+          status.textContent = "Unable to access camera.";
+        }
+      }
+
+      toggle.addEventListener("click", () => {
+        if (scanning) {
+          stopCamera();
+        } else {
+          startCamera();
+        }
+      });
+
+      startCamera();
+      window.addEventListener("beforeunload", stopCamera);
+    })();
+  </script>
+{% endblock %}
